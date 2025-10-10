@@ -1,0 +1,16 @@
+{
+  "name": "uptime-monitor-backend",
+  "version": "1.0.0",
+  "description": "Backend for uptime monitor using Cloudflare Workers",
+  "main": "src/worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create uptime-monitor-db",
+    "db:seed": "wrangler d1 execute uptime-monitor-db --file=./schema/schema.sql",
+    "db:local": "wrangler d1 execute uptime-monitor-db --local --file=./schema/schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.42.2"
+  }
+}
