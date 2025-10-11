@@ -1,5 +1,5 @@
 {
-  "name": "uptime-monitor-frontend",
-  "compatibility_date": "2023-10-01",
+  "name": "uptime-monitor",
+  "compatibility_date": "2024-09-23",
   "pages_build_output_dir": "./dist"
 }
