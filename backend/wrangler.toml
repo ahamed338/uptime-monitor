@@ -9,6 +9,8 @@ database_name = "uptime-monitor-db"
 database_id = "f790cfa5-a6fe-4d82-baec-69fb1e62fb1a"  # ← YOUR REAL DATABASE ID
 
 [vars]
+TWILIO_ACCOUNT_SID = "${TWILIO_ACCOUNT_SID}"
+TWILIO_AUTH_TOKEN = "${TWILIO_AUTH_TOKEN}"
 TWILIO_WHATSAPP_NUMBER = "+14155238886" # Twilio WhatsApp sandbox number
 
 [triggers]
