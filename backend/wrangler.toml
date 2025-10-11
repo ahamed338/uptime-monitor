@@ -9,9 +9,9 @@ database_name = "uptime-monitor-db"
 database_id = "f790cfa5-a6fe-4d82-baec-69fb1e62fb1a"  # ← YOUR REAL DATABASE ID
 
 [vars]
-TWILIO_ACCOUNT_SID="ACdfc9772a36f03d4a0149cacabc363657"
-TWILIO_AUTH_TOKEN="fa909d2b623f4e65e00834185fdd6e7b"
-TWILIO_WHATSAPP_NUMBER = "+14155238886" # Twilio WhatsApp sandbox number
+TWILIO_ACCOUNT_SID = "ACdfc9772a36f03d4a0149cacabc363657"
+TWILIO_AUTH_TOKEN = "5921d42365d5759bc04aed6df65a8347"  # ← USE THIS ONE!
+TWILIO_WHATSAPP_NUMBER = "+14155238886"
 
 [triggers]
 crons = ["*/5 * * * *"]  # Check every 5 minutes
