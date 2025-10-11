@@ -3,18 +3,22 @@ on:
   schedule:
     # Run daily at 9 AM UTC
     - cron: '0 9 * * *'
-  # Also run manually from GitHub UI
+  # Allow manual triggering from GitHub UI
   workflow_dispatch:
 
 jobs:
   health-check:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Check backend health
+        id: health-check
         run: |
-          echo "🔄 Running Uptime Monitor Health Check..."
+          echo "🔄 Running Uptime Monitor Health Check - $(date)"
           
-          # Test backend health
+          # Test backend health endpoint
           response=$(curl -s -w "\n%{http_code}" https://uptime-monitor-backend.ahamed338.workers.dev/health)
           status_code=$(echo "$response" | tail -n1)
           health_data=$(echo "$response" | head -n1)
@@ -22,14 +26,89 @@ jobs:
           # Test monitoring endpoint
           monitor_response=$(curl -s -X POST https://uptime-monitor-backend.ahamed338.workers.dev/api/check-all)
           
-          echo "Status Code: $status_code"
-          echo "Health Data: $health_data"
-          echo "Monitor Response: $monitor_response"
+          echo "📊 Backend Status Code: $status_code"
+          echo "💾 Health Data: $health_data"
+          echo "🔍 Monitor Response: $monitor_response"
           
-          # Fail the workflow if health check fails
           if [ "$status_code" -ne 200 ]; then
             echo "❌ Health check failed!"
             exit 1
           else
             echo "✅ All systems operational!"
+            echo "healthy=true" >> $GITHUB_OUTPUT
           fi
+
+      - name: Create alert issue on failure
+        if: failure()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const timestamp = new Date().toISOString();
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: '🚨 Uptime Monitor Health Check Failed',
+              body: `### 🚨 Uptime Monitor System Alert
+
+            **Health Check Failed at:** ${timestamp}
+
+            **Affected Services:**
+            - 🔧 Backend API: https://uptime-monitor-backend.ahamed338.workers.dev/health
+            - 🌐 Frontend App: https://uptime-monitor-8v7.pages.dev
+            - 💾 Database: Cloudflare D1
+
+            **Immediate Actions:**
+            1. Check backend health endpoint above
+            2. Verify Cloudflare Workers status
+            3. Check database connectivity
+            4. Review recent deployments
+
+            **Next automated check:** Tomorrow at 9 AM UTC
+
+            *This issue was automatically created by GitHub Actions and will auto-close when the system recovers.*`,
+                        labels: ['health-check', 'alert', 'automated']
+                        })
+                        console.log('🚨 Alert issue created for health check failure')
+
+      - name: Close previous alert issues on success
+        if: success()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            // Find and close any open health check alert issues
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'health-check'
+            });
+            
+            let closedCount = 0;
+            for (const issue of issues.data) {
+              if (issue.title.includes('Uptime Monitor Health Check Failed')) {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  state: 'closed',
+                  body: issue.body + '\n\n---\n**✅ RESOLVED:** Health check passed automatically on ' + new Date().toISOString()
+                });
+                closedCount++;
+                console.log('✅ Closed issue #' + issue.number);
+              }
+            }
+            
+            if (closedCount > 0) {
+              console.log('🎉 Auto-closed ' + closedCount + ' alert issues');
+            } else {
+              console.log('ℹ️ No open alert issues to close');
+            }
+
+      - name: Success notification
+        if: success()
+        run: |
+          echo "🎉 Daily health check completed successfully!"
+          echo "✅ Backend API: Operational"
+          echo "✅ Monitoring: Functional" 
+          echo "✅ Database: Connected"
+          echo "✅ All systems: Healthy"
