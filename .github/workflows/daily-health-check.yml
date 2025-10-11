@@ -1,0 +1,35 @@
+name: Daily Health Check
+on:
+  schedule:
+    # Run daily at 9 AM UTC
+    - cron: '0 9 * * *'
+  # Also run manually from GitHub UI
+  workflow_dispatch:
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check backend health
+        run: |
+          echo "🔄 Running Uptime Monitor Health Check..."
+          
+          # Test backend health
+          response=$(curl -s -w "\n%{http_code}" https://uptime-monitor-backend.ahamed338.workers.dev/health)
+          status_code=$(echo "$response" | tail -n1)
+          health_data=$(echo "$response" | head -n1)
+          
+          # Test monitoring endpoint
+          monitor_response=$(curl -s -X POST https://uptime-monitor-backend.ahamed338.workers.dev/api/check-all)
+          
+          echo "Status Code: $status_code"
+          echo "Health Data: $health_data"
+          echo "Monitor Response: $monitor_response"
+          
+          # Fail the workflow if health check fails
+          if [ "$status_code" -ne 200 ]; then
+            echo "❌ Health check failed!"
+            exit 1
+          else
+            echo "✅ All systems operational!"
+          fi
